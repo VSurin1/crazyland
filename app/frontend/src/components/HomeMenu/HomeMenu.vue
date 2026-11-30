@@ -1,7 +1,10 @@
 <script setup>
 import { ref } from 'vue'
 import UiDialog from '../ui/UiDialog/UiDialog.vue'
-import { siteLinks } from '../../content/homeContent.js'
+
+defineProps({
+  siteLinks: { type: Array, required: true },
+})
 
 const dialog = ref(null)
 
@@ -26,7 +29,7 @@ defineExpose({ open })
       </button>
 
       <nav class="home-menu__links" aria-label="Головна навігація">
-        <a v-for="link in siteLinks" :key="link.href" :href="link.href" @click="close">{{ link.title }}</a>
+        <a v-for="link in siteLinks" :key="link.code" :href="link.href" @click="close">{{ link.title }}</a>
       </nav>
     </div>
   </UiDialog>

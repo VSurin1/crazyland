@@ -1,5 +1,7 @@
 <script setup>
-import birthdayImage from '../../assets/birthday.webp'
+defineProps({
+  section: { type: Object, required: true },
+})
 </script>
 
 <template>
@@ -7,13 +9,13 @@ import birthdayImage from '../../assets/birthday.webp'
     <div class="birthday__body">
       <p class="section-tag"># Crazy Land</p>
       <h2 id="birthday-title" class="section-heading">
-        День
-        <span>народження</span>
+        {{ section.title }}
+        <span v-if="section.titleSuffix">{{ section.titleSuffix }}</span>
       </h2>
-      <p class="birthday__description">Якщо #ДеньНародження - то тільки у #CrazyLand! Величезна територія CrazyАтракціонів, ресторан на понад 650 місць, тортики, улюблені смаколики, розваги з героями мультфільмів, казок чи кінофільмів, піньята, майстер-класи, шоу-програми, перевтілення з аквагримом та фотосесія на згадку — все, щоб зробити День Народження справді Crazy! Нагадуємо! Іменинникам даруємо безкоштовний вхід саме в #ДеньНародження (при собі мати оригінал свідоцтва про народження або в Дії).</p>
+      <p class="birthday__description">{{ section.description }}</p>
     </div>
-    <div class="birthday__visual">
-      <img :src="birthdayImage" alt="Діти у святкових ковпачках біля торта" loading="lazy" width="1181" height="787">
+    <div v-if="section.image" class="birthday__visual">
+      <img :src="section.image" :alt="section.imageAlt ?? ''" loading="lazy" width="1181" height="787">
     </div>
   </section>
 </template>

@@ -21,4 +21,5 @@ test:
 	$(COMPOSE) exec -T \
 	  -e APP_ENV=testing -e APP_CONFIG_CACHE=/tmp/crazyland-phpunit-config.php \
 	  -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: -e DB_URL= \
+	  -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
 	  app php artisan test $(TEST_ARGS)

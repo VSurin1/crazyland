@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
 import UiDialog from '../ui/UiDialog/UiDialog.vue'
-import { searchEntries } from '../../content/homeContent.js'
 
+const props = defineProps({
+  entries: { type: Array, required: true },
+})
 const emit = defineEmits(['choose-location'])
 
 const dialog = ref(null)
@@ -11,7 +13,7 @@ const results = computed(() => {
   const terms = query.value.trim().toLocaleLowerCase('uk').split(/\s+/)
   if (!terms[0]) return []
 
-  return searchEntries.filter(({ title, description = '' }) => {
+  return props.entries.filter(({ title, description = '' }) => {
     const text = `${title} ${description}`.toLocaleLowerCase('uk')
     return terms.every((term) => text.includes(term))
   })
@@ -32,8 +34,11 @@ function openSearch() {
 </script>
 
 <template>
-  <button class="button button--outline search-trigger" type="button" @click="openSearch">
-    <span class="search-icon" aria-hidden="true"></span>
+  <button class="button search-trigger" type="button" @click="openSearch">
+    <svg class="search-icon" aria-hidden="true" width="27" height="27" viewBox="0 0 27 27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="11.5" cy="11.5" r="8" />
+      <path d="m17.2 17.2 6 6" />
+    </svg>
     <span class="visually-hidden">Пошук</span>
   </button>
 

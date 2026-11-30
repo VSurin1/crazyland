@@ -20,7 +20,11 @@ docker compose up -d --build
 docker compose exec -T app composer install
 ```
 
-Если в `app/backend/.env` нет значения `APP_KEY`, один раз выполните из `server/` команду `docker compose exec -T app php artisan key:generate`. Затем из корня проекта запустите `make migrate`.
+Если в `app/backend/.env` нет значения `APP_KEY`, один раз выполните из `server/` команду `docker compose exec -T app php artisan key:generate`. Затем из корня проекта запустите `make storage-link` и `make migrate`.
+
+Начальные изображения главной входят в репозиторий в `storage/app/public/home/`. MySQL хранит пути относительно диска Laravel `public`, а `GET /api/home` возвращает готовые URL. Миграция обновляет пути существующих записей. Новые загрузки в хранилище игнорируются Git.
+
+Начальный контент главной загружает `HomePageSeeder`. `make migrate` запускает его после миграций. Повторный запуск сохраняет правки в уже заполненной базе.
 
 ## Команды
 
@@ -28,7 +32,9 @@ docker compose exec -T app composer install
 
 | Команда | Назначение |
 | --- | --- |
-| `make migrate` | Применить миграции к локальной базе MySQL. |
+| `make migrate` | Применить миграции к локальной базе MySQL и запустить сидер главной. |
+| `make seed-home` | Заполнить главную начальными данными. |
+| `make storage-link` | Открыть доступ к диску `public` по URL `/storage/…`. |
 | `make api-routes` | Показать зарегистрированные API-маршруты. |
 | `make backend-lint` | Проверить форматирование PHP через Pint. |
 | `make test` | Запустить PHPUnit с SQLite в памяти. |
@@ -40,7 +46,8 @@ docker compose exec -T app composer install
 ## Структура бэкенда
 
 - Маршруты API регистрируются в `routes/api.php`. `GET /api/user` возвращает текущего пользователя и защищён через `auth:sanctum`. Маршрут `GET /up` проверяет, что Laravel запускается. [Маршруты API](routes/api.php) · [Подключение маршрутов](bootstrap/app.php)
-- Новые функции группируйте в `app/Domains/<Domain>/`. Контроллер принимает проверенные данные из Form Request и вызывает сервис. Сервис выполняет предметную операцию и объединяет связанные записи в транзакцию. Контроллер формирует ответ, используя API Resource для представления модели.
+- В `app/Domains/<Domain>/` размещайте события, исключения, слушатели, модели и сервисы. Сервис выполняет предметные операции и объединяет связанные записи в транзакцию.
+- Контроллеры, Form Requests и API Resources группируйте по домену в соответствующих каталогах `app/Http/`. Используйте Form Request, когда нужна валидация входных данных или отдельная проверка доступа. Контроллер передаёт сервису проверенные входные данные, если они есть, и формирует ответ с помощью ресурса.
 - Миграции, фабрики и сидеры размещайте в `database/`, тесты — в `tests/Feature/` и `tests/Unit/`. Для пользователей используйте существующую модель `App\Models\User`. [Соглашения проекта](../../AGENTS.md)
 
 [Документация Laravel 13](https://laravel.com/docs/13.x) · [Документация Sanctum](https://laravel.com/docs/13.x/sanctum)

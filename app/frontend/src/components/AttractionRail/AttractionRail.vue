@@ -18,25 +18,27 @@ const artworkByTheme = {
   blue: { head: adultHead, label: adultLabel },
 }
 const artwork = computed(() => artworkByTheme[props.group.theme])
+const ageRange = computed(() => `${props.group.minimumAge}–${props.group.maximumAge}`)
 </script>
 
 <template>
   <section class="attraction-rail" :class="`attraction-rail--${group.theme}`" :aria-label="group.name">
     <div class="attraction-rail__intro">
       <h3>
-        <img :src="artwork.label" :alt="group.name">
+        <img v-if="artwork" :src="artwork.label" :alt="group.name">
+        <span v-else>{{ group.name }}</span>
       </h3>
-      <p class="attraction-rail__age">Від <strong>{{ group.ageRange }}</strong> років</p>
+      <p class="attraction-rail__age">Від <strong>{{ ageRange }}</strong> років</p>
       <p class="attraction-rail__note">{{ group.note }}</p>
     </div>
 
     <HomeCarousel
-      :label="`Атракціони: ${group.label}`"
+      :label="`Атракціони: ${ageRange} років`"
       :autoplay-delay="group.autoplayDelay"
       :reduced-motion-duration="480"
-      :rewind="group.rewind"
+      rewind
     >
-      <div class="attraction-rail__mascot" aria-hidden="true">
+      <div v-if="artwork" class="attraction-rail__mascot" aria-hidden="true">
         <img :src="artwork.head" alt="">
       </div>
       <a v-for="activity in group.activities" :key="activity.href" class="attraction-car" :href="activity.href">
