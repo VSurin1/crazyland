@@ -180,8 +180,8 @@ return [
             ],
             [
                 'code' => 'developer',
-                'title' => 'Onix Systems',
-                'href' => 'https://onix-systems.com/',
+                'title' => 'Surin Viktor',
+                'href' => 'https://www.linkedin.com/in/vsurin/',
             ],
         ],
     ],
