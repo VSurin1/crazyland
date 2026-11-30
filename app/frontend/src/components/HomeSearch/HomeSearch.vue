@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
 import UiDialog from '../ui/UiDialog/UiDialog.vue'
-import { searchEntries } from '../../content/homeContent.js'
 
+const props = defineProps({
+  entries: { type: Array, required: true },
+})
 const emit = defineEmits(['choose-location'])
 
 const dialog = ref(null)
@@ -11,7 +13,7 @@ const results = computed(() => {
   const terms = query.value.trim().toLocaleLowerCase('uk').split(/\s+/)
   if (!terms[0]) return []
 
-  return searchEntries.filter(({ title, description = '' }) => {
+  return props.entries.filter(({ title, description = '' }) => {
     const text = `${title} ${description}`.toLocaleLowerCase('uk')
     return terms.every((term) => text.includes(term))
   })

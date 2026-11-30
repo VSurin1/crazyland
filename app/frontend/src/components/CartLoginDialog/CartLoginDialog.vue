@@ -2,7 +2,10 @@
 import { ref } from 'vue'
 import BrandMark from '../BrandMark/BrandMark.vue'
 import UiDialog from '../ui/UiDialog/UiDialog.vue'
-import { officialSite } from '../../content/homeContent.js'
+
+defineProps({
+  officialSite: { type: String, default: null },
+})
 
 const dialog = ref(null)
 const form = ref(null)
@@ -111,7 +114,7 @@ defineExpose({ open })
 
       <p class="cart-login__help" :class="{ 'cart-login__help--visible': message }">
         <span role="status">{{ message }}</span>
-        <a v-if="message" :href="officialSite">Перейти на crazyland.ua</a>
+        <a v-if="message && officialSite" :href="officialSite">Перейти на crazyland.ua</a>
       </p>
     </form>
   </UiDialog>

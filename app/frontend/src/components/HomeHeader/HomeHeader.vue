@@ -1,15 +1,24 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import BrandMark from '../BrandMark/BrandMark.vue'
 import CartLoginDialog from '../CartLoginDialog/CartLoginDialog.vue'
 import HomeMenu from '../HomeMenu/HomeMenu.vue'
 import HomeSearch from '../HomeSearch/HomeSearch.vue'
 import LocationPicker from '../LocationPicker/LocationPicker.vue'
 import UiDialog from '../ui/UiDialog/UiDialog.vue'
-import { officialSite, ticketsUrl } from '../../content/homeContent.js'
+
+const props = defineProps({
+  navigation: { type: Array, required: true },
+  officialSite: { type: String, default: null },
+  locations: { type: Array, required: true },
+  defaultLocation: { type: String, default: null },
+  searchEntries: { type: Array, required: true },
+})
+
+const tickets = computed(() => props.navigation.find(({ code }) => code === 'tickets'))
 
 const menu = ref(null)
-const locations = ref(null)
+const locationPicker = ref(null)
 const cartLogin = ref(null)
 const ticketAccount = ref(null)
 </script>
@@ -19,12 +28,12 @@ const ticketAccount = ref(null)
     <div class="shell site-header__inner">
       <div class="site-header__identity">
         <a class="brand" href="#top" aria-label="Crazy Land — на початок"><BrandMark /></a>
-        <LocationPicker ref="locations" />
+        <LocationPicker ref="locationPicker" :locations="locations" :default-location="defaultLocation" />
       </div>
 
       <div class="site-header__actions">
-        <HomeSearch @choose-location="locations.open()" />
-        <a class="button button--purple header-ticket" :href="ticketsUrl">
+        <HomeSearch :entries="searchEntries" @choose-location="locationPicker.open()" />
+        <a v-if="tickets" class="button button--purple header-ticket" :href="tickets.href">
           <span class="header-ticket__full">Купити квиток</span>
           <span class="header-ticket__short">Квитки</span>
         </a>
@@ -63,14 +72,14 @@ const ticketAccount = ref(null)
       </div>
     </div>
 
-    <CartLoginDialog ref="cartLogin" />
+    <CartLoginDialog ref="cartLogin" :official-site="officialSite" />
 
     <UiDialog ref="ticketAccount" title="Особистий кабінет" title-id="ticket-account-title">
       <p>На офіційному сайті Crazy Land натисніть значок профілю, щоб увійти.</p>
-      <a class="button button--purple" :href="officialSite">На офіційний сайт</a>
+      <a v-if="officialSite" class="button button--purple" :href="officialSite">На офіційний сайт</a>
     </UiDialog>
 
-    <HomeMenu ref="menu" />
+    <HomeMenu ref="menu" :site-links="navigation" />
   </header>
 </template>
 

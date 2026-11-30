@@ -1,17 +1,17 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import BrandMark from '../BrandMark/BrandMark.vue'
 import UiDialog from '../ui/UiDialog/UiDialog.vue'
 
-const locations = [
-  { city: 'Полтава', address: 'вул. Зіньківська, 6/1А' },
-  { city: 'Дніпро', address: 'Пр. Б. Хмельницького, 31Д' },
-  { city: 'Кропивницький', address: 'вул. Героїв України, 6/13' },
-  { city: 'Суми', address: 'вул. Нижньовоскресенська, 1, ТРЦ «Київ»' },
-]
+const props = defineProps({
+  locations: { type: Array, required: true },
+  defaultLocation: { type: String, default: null },
+})
 
 const dialog = ref(null)
-const location = ref(locations.find(({ city }) => city === 'Кропивницький'))
+const selectedCode = ref(null)
+const location = computed(() => props.locations.find(({ code }) => code === (selectedCode.value ?? props.defaultLocation))
+  ?? props.locations[0])
 
 function open() {
   dialog.value.open()
@@ -22,7 +22,7 @@ function close() {
 }
 
 function select(center) {
-  location.value = center
+  selectedCode.value = center.code
   close()
 }
 
@@ -35,6 +35,7 @@ defineExpose({ open })
 
 <template>
   <button
+    v-if="location"
     id="locations"
     type="button"
     class="location-trigger"
@@ -65,7 +66,7 @@ defineExpose({ open })
       </button>
 
       <ul class="location-options">
-        <li v-for="center in locations" :key="center.city" class="location-option">
+        <li v-for="center in locations" :key="center.code" class="location-option">
           <span class="location-pin" aria-hidden="true"></span>
           <div>
             <h3>{{ center.city }}</h3>
