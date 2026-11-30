@@ -3,6 +3,7 @@
 return [
     'navigation' => [
         'group' => 'Home page',
+        'mail_queue' => 'Mail queue',
         'open_site' => 'Open website',
     ],
     'resources' => [

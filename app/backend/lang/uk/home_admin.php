@@ -3,6 +3,7 @@
 return [
     'navigation' => [
         'group' => 'Головна сторінка',
+        'mail_queue' => 'Черга листів',
         'open_site' => 'Відкрити сайт',
     ],
     'resources' => [

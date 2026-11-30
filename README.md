@@ -27,7 +27,9 @@ docker compose exec app php artisan admin:access admin@example.com
 
 ## Очередь писем
 
-Laravel ставит письма регистрации и восстановления пароля в очередь `mail` в Redis. Docker Compose запускает отдельный сервис `mail-worker`, который отправляет их через SMTP и делает до трёх попыток на задание. Для локальной отладки можно задать `QUEUE_MAIL_MAILER=log` в `server/.env`.
+Laravel ставит письма регистрации и восстановления пароля в очередь `mail` в Redis. Сервис `mail-worker` запускает Laravel Horizon, который отправляет письма через SMTP и делает до трёх попыток на задание. Для локальной отладки можно задать `QUEUE_MAIL_MAILER=log` в `server/.env`.
+
+Войди в `/admin` как администратор и выбери пункт «Черга листів», чтобы открыть `/horizon`. В панели видны задания, ошибки отправки и метрики. Сервис `scheduler` сохраняет метрики каждые пять минут.
 
 ```sh
 cd server
@@ -35,9 +37,9 @@ docker compose up -d --build
 docker compose logs -f mail-worker
 ```
 
-После изменения PHP-кода попроси воркер перезапуститься по завершении текущего задания. Неудачные задания можно посмотреть через `queue:failed`.
+После изменения PHP-кода Horizon можно перезапустить с завершением текущих заданий. Состояние процесса проверяется через `horizon:status`.
 
 ```sh
-docker compose exec app php artisan queue:restart
-docker compose exec app php artisan queue:failed
+docker compose restart mail-worker
+docker compose exec app php artisan horizon:status
 ```

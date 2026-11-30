@@ -33,6 +33,10 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Crazy Land')
             ->strictAuthorization()
             ->navigationItems([
+                NavigationItem::make(fn (): string => __('home_admin.navigation.mail_queue'))
+                    ->url(fn (): string => route('horizon.index', absolute: false))
+                    ->icon(Heroicon::QueueList)
+                    ->sort(90),
                 NavigationItem::make(fn (): string => __('home_admin.navigation.open_site'))
                     ->url('/', shouldOpenInNewTab: true)
                     ->icon(Heroicon::ArrowTopRightOnSquare)

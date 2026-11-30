@@ -56,8 +56,13 @@ services:
     environment:
       <<: *php-environment
       MAIL_MAILER: "${QUEUE_MAIL_MAILER:-smtp}"
-    command: [php, artisan, queue:work, redis, --queue=mail, --tries=3, --backoff=15, --timeout=60]
+    command: [php, artisan, horizon]
     stop_grace_period: 70s
+
+  scheduler:
+    <<: *php
+    pull_policy: never
+    command: [php, artisan, 'schedule:work']
 
   nginx:
     image: nginx:stable-alpine
