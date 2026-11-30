@@ -4,6 +4,6 @@ import vue from '@vitejs/plugin-vue'
 export default defineConfig({
   plugins: [vue()],
   server: {
-    allowedHosts: ['crazyland-loc.pp.ua'],
+    allowedHosts: ['crazyland-loc.pp.ua', 'crazyland.pp.ua'],
   },
 })
