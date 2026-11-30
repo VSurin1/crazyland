@@ -4,6 +4,7 @@ namespace App\Domains\Account\Services;
 
 use App\Domains\Account\Models\CustomerProfile;
 use App\Domains\Account\Notifications\CustomerPasswordReset;
+use App\Domains\Account\Notifications\CustomerRegistered;
 use App\Domains\HomePage\Services\HomePageService;
 use App\Models\User;
 use Closure;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class AccountService
 {
@@ -22,7 +24,7 @@ class AccountService
     public function register(array $data): User
     {
         try {
-            return DB::transaction(function () use ($data): User {
+            $user = DB::transaction(function () use ($data): User {
                 $location = $this->homePage->findLocationByCode($data['location']);
 
                 if ($location === null) {
@@ -55,6 +57,16 @@ class AccountService
 
             throw $exception;
         }
+
+        DB::afterCommit(function () use ($user): void {
+            try {
+                $user->notify(new CustomerRegistered);
+            } catch (TransportExceptionInterface $exception) {
+                report($exception);
+            }
+        });
+
+        return $user;
     }
 
     public function findUserIdByPhone(string $phone): ?int

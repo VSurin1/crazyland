@@ -34,6 +34,10 @@ return [
     'login' => [
         'invalid' => 'The phone number or password is incorrect.',
     ],
+    'registration' => [
+        'subject' => 'Welcome to Crazy Land!',
+        'created' => 'Your account is ready. Sign in with the phone number and password you used to register.',
+    ],
     'reset' => [
         'subject' => 'Reset your Crazy Land password',
         'requested' => 'We received a request to reset your account password.',

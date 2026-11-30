@@ -7,8 +7,12 @@ use App\Domains\HomePage\Models\Location;
 use App\Models\User;
 use Database\Seeders\HomePageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Mockery;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Transport\TransportInterface;
 use Tests\TestCase;
 
 class CustomerAccountTest extends TestCase
@@ -19,6 +23,9 @@ class CustomerAccountTest extends TestCase
 
     public function test_registration_creates_a_customer_and_starts_a_separate_session(): void
     {
+        config(['mail.default' => 'array']);
+        $transport = Mail::mailer('array')->getSymfonyTransport();
+        $this->withHeader('Accept-Language', 'uk');
         $this->getJson('/api/account')->assertOk()->assertExactJson(['data' => null]);
 
         $this->postJson('/api/account/register', [...$this->details(), 'is_admin' => true])
@@ -36,6 +43,28 @@ class CustomerAccountTest extends TestCase
         $this->assertAuthenticatedAs($user, 'customer');
         $this->assertGuest('web');
         $this->getJson('/api/account')->assertJsonPath('data.name', $user->name);
+
+        $email = $transport->messages()->sole()->getOriginalMessage();
+        $this->assertSame('Crazy Land', $email->getFrom()[0]->getName());
+        $this->assertSame($user->email, $email->getTo()[0]->getAddress());
+        $this->assertSame('Вітаємо в Crazy Land!', $email->getSubject());
+        $this->assertStringContainsString('Ваш обліковий запис створено.', $email->getHtmlBody());
+        $this->assertStringContainsString('Ваш обліковий запис створено.', $email->getTextBody());
+    }
+
+    public function test_registration_succeeds_when_the_mail_transport_fails(): void
+    {
+        Exceptions::fake();
+        config(['mail.default' => 'array']);
+        $transport = Mockery::mock(TransportInterface::class);
+        $transport->shouldReceive('send')->once()->andThrow(new TransportException('SMTP unavailable'));
+        Mail::mailer('array')->setSymfonyTransport($transport);
+
+        $this->postJson('/api/account/register', $this->details())->assertCreated();
+
+        $this->assertAuthenticated('customer');
+        $this->assertDatabaseCount('customer_profiles', 1);
+        Exceptions::assertReported(TransportException::class);
     }
 
     public function test_customer_can_sign_out_and_sign_back_in_with_a_normalized_phone_number(): void
@@ -110,6 +139,7 @@ class CustomerAccountTest extends TestCase
         $this->postJson('/api/account/register', $this->details())->assertCreated();
         $this->postJson('/api/account/logout')->assertNoContent();
 
+        $transport->flush();
         $this->postJson('/api/account/forgot-password', ['email' => 'missing@example.test'])->assertNoContent();
         $this->assertCount(0, $transport->messages());
         $this->postJson('/api/account/forgot-password', ['email' => 'CUSTOMER@example.test'])->assertNoContent();
