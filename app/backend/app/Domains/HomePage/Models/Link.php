@@ -11,4 +11,9 @@ class Link extends Model
     public $timestamps = false;
 
     protected $fillable = ['code', 'placement', 'position', 'title', 'href'];
+
+    public function isFixed(): bool
+    {
+        return $this->placement === 'standalone' || $this->code === 'tickets';
+    }
 }
