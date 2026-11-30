@@ -1,6 +1,6 @@
 <?php
 
-use App\Domains\HomePage\Http\Controllers\HomePageController;
+use App\Http\Controllers\HomePage\HomePageController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 

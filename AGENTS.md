@@ -2,18 +2,23 @@
 
 ## Laravel API
 
-Group new features by domain. Use singular PascalCase names for domains, such as `Article`. Create directories as needed.
+Group backend features into domain modules named in singular PascalCase, such as `Article`. Create directories as needed.
 
 ```text
 app/backend/
-  app/Domains/<Domain>/
-    Services/             Domain logic and data operations
-    Models/               Eloquent models for the domain
+  app/
+    Domains/<Domain>/
+      Events/                Domain events
+      Exceptions/            Domain exceptions
+      Listeners/             Domain event listeners
+      Models/                Eloquent models for the domain
+      Services/              Domain logic and data operations
+    Models/                  Application-level Eloquent models, such as User
     Http/
-      Controllers/        Handle requests and build responses
-      Requests/           Validate and authorize requests
-      Resources/          Transform data into JSON
-  routes/api.php          Register API routes
+      Controllers/<Domain>/  Handle requests and build responses
+      Requests/<Domain>/     Validate and authorize requests
+      Resources/<Domain>/    Transform data into JSON
+  routes/api.php             Register API routes
   database/
     migrations/
     factories/
@@ -23,9 +28,13 @@ app/backend/
     Unit/
 ```
 
-- Each route calls a controller. The controller passes validated data from a Form Request to a service and builds the response using an API Resource to represent models.
-- Services handle reads and writes, return data or models, and manage transactions for related changes. Inject services through the controller constructor.
-- Models define relationships, casts, and mass-assignable fields. For users, use the existing `App\Models\User` model.
+- Each domain owns its business rules and write operations. Other modules call its services or react to its events. If a module defines listeners, register them explicitly or configure Laravel to discover their directory.
+- Register domain API routes in `routes/api.php`. Store controllers, Form Requests, and API Resources in their respective `app/Http/` directories, grouped by domain. Use a Form Request when a route needs input validation or a request-specific authorization check. The controller passes any validated input to a service and uses an API Resource to build the response.
+- Use services directly for reads and writes without an Actions layer. Inject services through the controller constructor. Services return data or models, enforce domain rules, and manage transactions for related changes.
+- Keep application-level Eloquent models in `app/Models/`. Use the existing `App\Models\User` model for authentication and user relationships.
+- Keep domain-owned Eloquent models in `app/Domains/<Domain>/Models/`. A model stays with its owning domain when other modules also need its data. Those modules access the data through the owning domain's services.
+- Models define relationships, casts, and mass-assignable fields.
+- Keep migrations, factories, and seeders in Laravel's standard `database/` directories.
 
 ### Database normalization
 
