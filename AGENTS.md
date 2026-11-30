@@ -27,6 +27,10 @@ app/backend/
 - Services handle reads and writes, return data or models, and manage transactions for related changes. Inject services through the controller constructor.
 - Models define relationships, casts, and mass-assignable fields. For users, use the existing `App\Models\User` model.
 
+### Database normalization
+
+When designing or changing the relational database schema, ensure that affected tables satisfy at least fourth normal form (4NF), including the requirements of 1NF, 2NF, and 3NF.
+
 ## Vue Frontend
 
 Group files by purpose. The home page illustrates the intended structure below. Create directories as needed.
