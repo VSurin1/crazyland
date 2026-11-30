@@ -3,10 +3,16 @@
 namespace App\Domains\Account\Services;
 
 use App\Domains\Account\Models\CustomerProfile;
+use App\Domains\Account\Notifications\CustomerPasswordReset;
 use App\Domains\HomePage\Services\HomePageService;
 use App\Models\User;
+use Closure;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AccountService
@@ -54,5 +60,47 @@ class AccountService
     public function findUserIdByPhone(string $phone): ?int
     {
         return CustomerProfile::query()->where('phone', $phone)->value('user_id');
+    }
+
+    public function sendPasswordResetLink(string $email): void
+    {
+        $notification = DB::transaction(fn () => Password::broker('users')->sendResetLink(
+            [$this->lockCustomer(), 'email' => $email],
+            fn (User $user, string $token) => [$user, new CustomerPasswordReset($token)],
+        ));
+
+        if (is_array($notification)) {
+            [$user, $message] = $notification;
+            $user->notify($message);
+        }
+    }
+
+    public function resetPassword(array $data): void
+    {
+        $user = null;
+        $status = DB::transaction(function () use ($data, &$user): string {
+            return Password::broker('users')->reset(
+                [$this->lockCustomer(), ...$data],
+                function (User $customer, string $password) use (&$user): void {
+                    $customer->password = $password;
+                    $customer->setRememberToken(Str::random(60));
+                    $customer->save();
+                    $user = $customer;
+                },
+            );
+        });
+
+        if ($status !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages(['token' => __('account.reset.invalid')]);
+        }
+
+        event(new PasswordReset($user));
+    }
+
+    private function lockCustomer(): Closure
+    {
+        return fn (Builder $query) => $query
+            ->whereExists(CustomerProfile::query()->whereColumn('customer_profiles.user_id', 'users.id'))
+            ->lockForUpdate();
     }
 }

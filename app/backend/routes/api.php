@@ -17,4 +17,6 @@ Route::middleware([SetAccountLocale::class, 'web'])->prefix('account')->controll
     Route::post('/register', 'register')->middleware('throttle:6,1,account-register');
     Route::post('/login', 'login')->middleware('throttle:12,1,account-login');
     Route::post('/logout', 'logout');
+    Route::post('/forgot-password', 'sendPasswordResetLink')->middleware('throttle:6,1,account-forgot-password');
+    Route::post('/reset-password', 'resetPassword')->middleware('throttle:12,1,account-reset-password');
 });

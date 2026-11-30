@@ -34,4 +34,14 @@ return [
     'login' => [
         'invalid' => 'The phone number or password is incorrect.',
     ],
+    'reset' => [
+        'subject' => 'Reset your Crazy Land password',
+        'requested' => 'We received a request to reset your account password.',
+        'action' => 'Create a new password',
+        'expires' => 'This link expires in :minutes minutes.',
+        'ignore' => 'If you did not request a password reset, you can ignore this email.',
+        'copy_link' => 'If the button does not work, copy this link into your browser.',
+        'invalid' => 'This reset link is invalid or has expired. Request a new link.',
+        'confirmed' => 'The passwords must match.',
+    ],
 ];

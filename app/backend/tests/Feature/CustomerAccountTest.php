@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\HomePageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class CustomerAccountTest extends TestCase
@@ -99,6 +100,44 @@ class CustomerAccountTest extends TestCase
         $this->postJson('/api/account/login', ['phone' => '0501234567', 'password' => 'wrong'], $headers)
             ->assertUnprocessable()
             ->assertJsonPath('errors.phone.0', 'The phone number or password is incorrect.');
+    }
+
+    public function test_customer_can_reset_their_password_once_using_the_emailed_link(): void
+    {
+        config(['mail.default' => 'array']);
+        $transport = Mail::mailer('array')->getSymfonyTransport();
+        $this->withHeader('Accept-Language', 'uk');
+        $this->postJson('/api/account/register', $this->details())->assertCreated();
+        $this->postJson('/api/account/logout')->assertNoContent();
+
+        $this->postJson('/api/account/forgot-password', ['email' => 'missing@example.test'])->assertNoContent();
+        $this->assertCount(0, $transport->messages());
+        $this->postJson('/api/account/forgot-password', ['email' => 'CUSTOMER@example.test'])->assertNoContent();
+
+        $email = $transport->messages()->sole()->getOriginalMessage();
+        $this->assertSame('Crazy Land', $email->getFrom()[0]->getName());
+        $this->assertSame('customer@example.test', $email->getTo()[0]->getAddress());
+        $this->assertStringContainsString('Створити новий пароль', $email->getHtmlBody());
+        $this->assertStringContainsString('Якщо кнопка не відкривається', $email->getHtmlBody());
+        $this->assertStringContainsString('cid:'.$email->getAttachments()[0]->getContentId(), $email->getHtmlBody());
+        $this->assertSame('inline', $email->getAttachments()[0]->getDisposition());
+        $this->assertSame(1, preg_match('~^https?://\S+$~m', $email->getTextBody(), $links));
+        $this->assertStringContainsString(e($links[0]), $email->getHtmlBody());
+
+        $fragment = parse_url($links[0], PHP_URL_FRAGMENT);
+        $this->assertStringStartsWith('reset-password?', $fragment);
+        parse_str(substr($fragment, strlen('reset-password?')), $credentials);
+        $this->assertSame('customer@example.test', $credentials['email']);
+        $newPassword = 'new-customer-password';
+        $data = [...$credentials, 'password' => $newPassword, 'password_confirmation' => $newPassword];
+
+        $this->postJson('/api/account/reset-password', [...$data, 'password_confirmation' => 'different'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('password');
+        $this->postJson('/api/account/reset-password', $data)->assertNoContent();
+        $this->postJson('/api/account/reset-password', $data)->assertUnprocessable()->assertJsonValidationErrors('token');
+        $this->postJson('/api/account/login', ['phone' => $this->details()['phone'], 'password' => $newPassword])
+            ->assertOk();
     }
 
     private function details(): array

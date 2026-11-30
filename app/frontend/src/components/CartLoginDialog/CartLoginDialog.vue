@@ -1,6 +1,6 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
-import { getAccount, logIn, logOut, registerAccount } from '../../api/accountApi.js'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { getAccount, logIn, logOut, registerAccount, requestPasswordReset, resetPassword } from '../../api/accountApi.js'
 import BrandMark from '../BrandMark/BrandMark.vue'
 import RegistrationFields from '../RegistrationFields/RegistrationFields.vue'
 import PhoneInput from '../ui/PhoneInput/PhoneInput.vue'
@@ -16,11 +16,19 @@ const props = defineProps({
 const minimumPasswordLength = 4
 const dialog = ref(null)
 const phoneInput = ref(null)
+const recoveryInput = ref(null)
 const account = ref(null)
-const registering = ref(false)
+const mode = ref('login')
+const registering = computed(() => mode.value === 'register')
+const recovering = computed(() => mode.value === 'recover')
+const resetting = computed(() => mode.value === 'reset')
+const recoveryForm = computed(() => recovering.value || resetting.value)
 const passwordVisible = ref(false)
 const phone = ref('')
 const password = ref('')
+const passwordConfirmation = ref('')
+const resetToken = ref('')
+const recoveryEmail = ref('')
 const name = ref('')
 const email = ref('')
 const city = ref('')
@@ -32,12 +40,19 @@ const errors = ref({})
 const message = ref('')
 const externalHelp = ref(false)
 const title = computed(() => {
+  if (resetting.value) return 'Створення нового пароля'
+  if (recovering.value) return 'Відновлення паролю'
   if (account.value) return 'Особистий кабінет'
   return registering.value ? 'Реєстрація' : 'Вхід в особистий кабінет'
 })
 
-async function open() {
+async function open(resetLink = null) {
   reset()
+  if (resetLink) {
+    mode.value = 'reset'
+    resetToken.value = resetLink.token
+    recoveryEmail.value = resetLink.email
+  }
   dialog.value.open()
   loading.value = true
   try {
@@ -47,16 +62,36 @@ async function open() {
   } finally {
     loading.value = false
   }
+
+  if (resetting.value) {
+    await nextTick()
+    recoveryInput.value?.focus()
+  }
 }
+
+onMounted(() => {
+  const prefix = '#reset-password?'
+  if (!window.location.hash.startsWith(prefix)) return
+
+  const params = new URLSearchParams(window.location.hash.slice(prefix.length))
+  const token = params.get('token')
+  const email = params.get('email')
+  window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+
+  if (token && email) open({ token, email })
+})
 
 function close() {
   dialog.value.close()
 }
 
 function reset() {
-  registering.value = false
+  mode.value = 'login'
   phone.value = ''
   password.value = ''
+  passwordConfirmation.value = ''
+  resetToken.value = ''
+  recoveryEmail.value = ''
   name.value = ''
   email.value = ''
   city.value = ''
@@ -67,21 +102,27 @@ function reset() {
   showMessage('')
 }
 
-async function changeMode(isRegistration) {
-  registering.value = isRegistration
+async function changeMode(nextMode) {
+  mode.value = nextMode
   password.value = ''
+  passwordConfirmation.value = ''
+  resetToken.value = ''
   passwordVisible.value = false
   errors.value = {}
   showMessage('')
 
-  if (isRegistration && !location.value) {
+  if (registering.value && !location.value) {
     const selected = props.locations.find((center) => center.code === props.defaultLocation) ?? props.locations[0]
     city.value = selected?.city ?? ''
     location.value = selected?.code ?? ''
   }
 
   await nextTick()
-  phoneInput.value?.focus()
+  if (recovering.value) {
+    recoveryInput.value?.focus()
+  } else {
+    phoneInput.value?.focus()
+  }
 }
 
 function showMessage(text, linkToOfficial = false) {
@@ -97,6 +138,35 @@ function showError(error) {
     showMessage('Забагато спроб. Спробуйте за хвилину.')
   } else {
     showMessage('Не вдалося виконати запит. Спробуйте ще раз.')
+  }
+}
+
+async function submitRecovery() {
+  if (submitting.value) return
+
+  submitting.value = true
+  errors.value = {}
+  showMessage('')
+
+  try {
+    if (resetting.value) {
+      await resetPassword({
+        email: recoveryEmail.value,
+        token: resetToken.value,
+        password: password.value,
+        password_confirmation: passwordConfirmation.value,
+      })
+      await changeMode('login')
+      showMessage('Пароль змінено. Тепер ви можете увійти з новим паролем.')
+    } else {
+      await requestPasswordReset(recoveryEmail.value)
+      showMessage('Якщо ця адреса зареєстрована, на неї надійде лист із посиланням для відновлення пароля.')
+    }
+  } catch (error) {
+    showError(error)
+    if (resetting.value && errors.value.token) showMessage(errors.value.token[0])
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -150,6 +220,7 @@ defineExpose({ open })
     id="cart-login"
     ref="dialog"
     class="cart-login"
+    :class="{ 'cart-login--recovery': recoveryForm }"
     title-id="cart-login-title"
     @click.self="close"
     @close="reset"
@@ -161,21 +232,87 @@ defineExpose({ open })
         <h2 id="cart-login-title">{{ title }}</h2>
       </div>
       <button class="cart-login__icon cart-login__close" type="button" aria-label="Закрити" autofocus @click="close">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" :stroke-width="recoveryForm ? 3.5 : 2" stroke-linecap="round">
           <path d="m6 6 12 12M18 6 6 18" />
         </svg>
       </button>
     </div>
 
     <p v-if="loading" class="cart-login__form" role="status">Завантаження…</p>
-    <div v-else-if="account" class="cart-login__form">
+    <div v-else-if="account && !recoveryForm" class="cart-login__form">
       <p class="cart-login__greeting">{{ account.name }}</p>
       <button class="button button--purple cart-login__submit" type="button" :disabled="submitting" @click="signOut">
         Вийти
       </button>
       <p v-if="message" class="cart-login__help cart-login__help--visible" role="status">{{ message }}</p>
     </div>
-    <form v-else class="cart-login__form" @submit.prevent="authenticate">
+    <form
+      v-else-if="recoveryForm"
+      key="recovery"
+      class="cart-login__form cart-login__recovery"
+      aria-describedby="cart-login-recovery-instructions"
+      @submit.prevent="submitRecovery"
+    >
+      <p id="cart-login-recovery-instructions" class="cart-login__recovery-instructions">
+        {{ recovering
+          ? 'Введіть email, який ви вказали при реєстрації. Ми надішлемо посилання для відновлення пароля.'
+          : 'Введіть і підтвердьте новий пароль для свого облікового запису.' }}
+      </p>
+      <div class="cart-login__fields">
+        <div v-if="recovering">
+          <input
+            ref="recoveryInput"
+            v-model.trim="recoveryEmail"
+            type="email"
+            autocomplete="email"
+            placeholder="Введіть email"
+            aria-label="Введіть email"
+            :aria-invalid="Boolean(errors.email)"
+            :aria-describedby="errors.email ? 'cart-login-recovery-email-error' : undefined"
+            maxlength="255"
+            required
+            @input="delete errors.email; showMessage('')"
+          />
+          <p v-if="errors.email" id="cart-login-recovery-email-error" class="field-error">{{ errors.email[0] }}</p>
+        </div>
+        <template v-else>
+          <input
+            ref="recoveryInput"
+            v-model="password"
+            type="password"
+            autocomplete="new-password"
+            :placeholder="`Новий пароль (від ${minimumPasswordLength} символів)`"
+            aria-label="Новий пароль"
+            :aria-invalid="Boolean(errors.password)"
+            :aria-describedby="errors.password ? 'cart-login-reset-error' : undefined"
+            :minlength="minimumPasswordLength"
+            maxlength="72"
+            required
+          />
+          <input
+            v-model="passwordConfirmation"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Повторіть новий пароль"
+            aria-label="Повторіть новий пароль"
+            :minlength="minimumPasswordLength"
+            maxlength="72"
+            required
+          />
+          <p v-if="errors.password" id="cart-login-reset-error" class="field-error">{{ errors.password[0] }}</p>
+        </template>
+      </div>
+      <button class="button button--purple cart-login__submit" type="submit" :disabled="submitting">
+        {{ submitting ? 'Зачекайте…' : recovering ? 'Надіслати посилання' : 'Зберегти пароль' }}
+      </button>
+      <div v-if="resetting && (errors.token || errors.email)" class="cart-login__links">
+        <button type="button" @click="changeMode('recover')">Запросити нове посилання</button>
+      </div>
+      <p class="cart-login__help" :class="{ 'cart-login__help--visible': message }">
+        <span role="status">{{ message }}</span>
+      </p>
+    </form>
+    <form v-else key="credentials" class="cart-login__form" @submit.prevent="authenticate">
       <div class="cart-login__fields">
         <PhoneInput
           id="cart-login-phone"
@@ -249,13 +386,14 @@ defineExpose({ open })
       </div>
 
       <div class="cart-login__links">
-        <button type="button" :disabled="submitting" @click="changeMode(!registering)">
+        <button type="button" :disabled="submitting" @click="changeMode(registering ? 'login' : 'register')">
           {{ registering ? 'Вхід' : 'Реєстрація' }}
         </button>
         <button
           v-if="!registering"
           type="button"
-          @click="showMessage('Для відновлення доступу зверніться до Crazy Land.', true)"
+          :disabled="submitting"
+          @click="changeMode('recover')"
         >Забули пароль?</button>
       </div>
 

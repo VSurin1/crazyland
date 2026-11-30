@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Account;
 use App\Domains\Account\Services\AccountService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\LoginRequest;
+use App\Http\Requests\Account\PasswordResetLinkRequest;
 use App\Http\Requests\Account\RegisterRequest;
+use App\Http\Requests\Account\ResetPasswordRequest;
 use App\Http\Resources\Account\AccountResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -57,6 +59,20 @@ class AccountController extends Controller
     {
         Auth::guard('customer')->logout();
         $request->session()->regenerate(true);
+
+        return response()->noContent();
+    }
+
+    public function sendPasswordResetLink(PasswordResetLinkRequest $request): Response
+    {
+        $this->accounts->sendPasswordResetLink($request->validated('email'));
+
+        return response()->noContent();
+    }
+
+    public function resetPassword(ResetPasswordRequest $request): Response
+    {
+        $this->accounts->resetPassword($request->validated());
 
         return response()->noContent();
     }

@@ -238,3 +238,54 @@
   margin: 0;
   font-size: 1.125rem;
 }
+
+.cart-login--recovery {
+  --recovery-start: clamp(1.25rem, 8.5vw, 2.5rem);
+  --recovery-end: clamp(1.25rem, 10vw, 3.125rem);
+
+  width: min(29.375rem, calc(100% - 2rem));
+}
+
+.cart-login--recovery .cart-login__heading {
+  padding: 3.125rem var(--recovery-end) 0 var(--recovery-start);
+}
+
+.cart-login--recovery .cart-login__mark { height: 2.625rem; }
+
+.cart-login--recovery .cart-login__brand,
+.cart-login--recovery .cart-login__heading h2 {
+  color: #222c3a;
+}
+
+.cart-login--recovery .cart-login__brand { font-size: .5625rem; }
+
+.cart-login--recovery .cart-login__heading h2 {
+  font-family: system-ui, sans-serif;
+  font-size: clamp(1.125rem, 5.5vw, 1.5625rem);
+  font-weight: 750;
+}
+
+.cart-login--recovery .cart-login__close { color: #cbd0d8; }
+.cart-login--recovery .cart-login__close:hover { color: #645d73; }
+
+.cart-login__recovery {
+  padding: 1.75rem var(--recovery-end) 3.125rem var(--recovery-start);
+}
+
+.cart-login__recovery-instructions {
+  margin: 0 0 1.375rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.cart-login__recovery .cart-login__fields input:not([aria-invalid="true"]) {
+  border-color: #cdd2dd;
+}
+
+.cart-login__recovery .cart-login__fields input { font-size: .875rem; }
+.cart-login__recovery .cart-login__fields input::placeholder { color: #20252c; }
+
+.cart-login__recovery .cart-login__submit {
+  margin-top: 1.875rem;
+  font-size: 1.0625rem;
+}

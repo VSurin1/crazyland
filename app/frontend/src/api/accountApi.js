@@ -57,3 +57,11 @@ export function logIn(data) {
 export function logOut() {
   return changeAccount('/logout')
 }
+
+export function requestPasswordReset(email) {
+  return changeAccount('/forgot-password', { email })
+}
+
+export function resetPassword(data) {
+  return changeAccount('/reset-password', data)
+}
