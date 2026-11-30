@@ -1,0 +1,43 @@
+.unlimited {
+  padding-block: clamp(2rem, 4vw, 4.25rem) clamp(2rem, 5vw, 4.9rem);
+}
+
+.unlimited__intro {
+  margin-bottom: clamp(2rem, 3.4vw, 3.7rem);
+  text-align: center;
+}
+
+.unlimited__heading {
+  display: inline-block;
+  text-align: start;
+  transform: scaleX(.935);
+}
+
+.unlimited__heading .section-tag {
+  color: #83c645;
+}
+
+.unlimited__heading .section-heading {
+  position: relative;
+  isolation: isolate;
+  color: #3a4352;
+  font-size: clamp(1.75rem, 8.5vw, 2.875rem);
+  line-height: 1.045;
+}
+
+.unlimited__heading .section-heading::before {
+  position: absolute;
+  z-index: -1;
+  inset-inline-start: 45%;
+  top: -.02em;
+  width: 45%;
+  height: 1.3em;
+  background: #e6f4da;
+  content: '';
+}
+
+.unlimited__description {
+  margin: 1.4rem 0 0;
+  color: #4c5663;
+  font-weight: 550;
+}

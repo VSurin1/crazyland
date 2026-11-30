@@ -1,5 +1,5 @@
 <script setup>
-import HomePage from './domains/home/pages/HomePage.vue'
+import HomePage from './pages/HomePage/HomePage.vue'
 </script>
 
 <template>

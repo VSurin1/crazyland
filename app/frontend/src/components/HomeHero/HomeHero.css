@@ -1,0 +1,226 @@
+.hero {
+  --hero-transition: 800ms;
+  --hero-transition-easing: ease;
+  --hero-padding-top: clamp(3.8rem, 6.1vw, 6.65rem);
+  --hero-badge-size: 10.1rem;
+  --hero-controls-gap: 1.45rem;
+  --hero-controls-size: 2.25rem;
+  position: relative;
+  display: grid;
+  min-height: clamp(39rem, 45vw, 50rem);
+  isolation: isolate;
+  overflow: hidden;
+  background: #655b99;
+  color: white;
+  touch-action: pan-y pinch-zoom;
+}
+
+.hero__backgrounds,
+.hero__background {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__backgrounds {
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero__background {
+  background: #655b99 center / cover no-repeat;
+}
+
+.hero__background--tariffs {
+  background-color: #04adbf;
+  opacity: 0;
+  transition: opacity var(--hero-transition) var(--hero-transition-easing);
+}
+
+.hero__background--tariffs.hero__background--visible {
+  opacity: 1;
+}
+
+.hero__slide {
+  --title-offset: 100px;
+  --description-offset: -100px;
+  --button-offset: 70px;
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  transition: opacity var(--hero-transition) var(--hero-transition-easing);
+}
+
+.hero__slide--active {
+  opacity: 1;
+}
+
+.hero__offers {
+  position: absolute;
+  top: 2rem;
+  right: 2%;
+  width: min(43%, 48rem);
+  height: calc(100% - 2.25rem);
+  object-fit: contain;
+  object-position: right center;
+}
+
+.hero__slide--tariffs {
+  --title-offset: -100px;
+  --description-offset: 100px;
+  --button-offset: -70px;
+}
+
+.hero__offers--tariffs {
+  top: 1.65rem;
+  right: 2.35%;
+  width: min(45%, 50rem);
+  height: calc(100% - 3.85rem);
+  object-position: right top;
+}
+
+.hero__inner,
+.hero__navigation {
+  width: min(80.5rem, calc(100% - 2rem));
+}
+
+.hero__inner {
+  padding-top: var(--hero-padding-top);
+  padding-bottom: 3rem;
+}
+
+.hero__caption {
+  padding-top: calc(var(--hero-controls-gap) + var(--hero-controls-size));
+}
+
+.hero__navigation {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: start;
+  padding-top: calc(var(--hero-padding-top) + var(--hero-badge-size) + var(--hero-controls-gap));
+  pointer-events: none;
+}
+
+.hero__inner :deep(.brand-mark--badge) {
+  width: var(--hero-badge-size);
+  height: var(--hero-badge-size);
+  min-height: 0;
+}
+
+.hero__inner :deep(.brand-mark__text) {
+  font-size: 2.18rem;
+}
+
+.hero h1 {
+  max-width: 47%;
+  margin: 1rem 0 2.35rem;
+  font: 900 clamp(2.35rem, 2.6vw, 3.1rem)/1.05 var(--display-font);
+  text-transform: uppercase;
+}
+
+.hero__slide--tariffs h1 {
+  max-width: min(51%, 39rem);
+  margin-bottom: .7rem;
+  font-size: clamp(2.2rem, 2.45vw, 2.9rem);
+}
+
+.hero__caption p {
+  max-width: 45%;
+  margin: 0 0 1.65rem;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #075568;
+}
+
+.hero__caption h1,
+.hero__caption p,
+.hero__more {
+  transition: transform var(--hero-transition) var(--hero-transition-easing);
+}
+
+.hero__caption h1 { transform: translateX(var(--title-offset)); }
+.hero__caption p { transform: translateX(var(--description-offset)); }
+.hero__more { transform: translateX(var(--button-offset)); }
+
+.hero__slide--active .hero__caption > * {
+  transform: translateX(0);
+}
+
+.hero__controls { color: white; }
+
+.hero__controls .carousel-control {
+  border-color: #ffffffa6;
+  pointer-events: auto;
+}
+
+.hero__caption .button {
+  padding-inline: 1.75rem;
+  background: #554789;
+  box-shadow: none;
+}
+
+.hero__caption .button:hover { background: #453778; }
+
+.promotion-details {
+  display: grid;
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.promotion-details li {
+  padding-bottom: .7rem;
+  border-bottom: 1px solid #e1e4e8;
+}
+
+.promotion-details p { margin: .25rem 0 0; }
+
+.hero :deep(:focus-visible) { outline-color: white; }
+.hero :deep(.ui-dialog :focus-visible) { outline-color: #7e69cf; }
+
+@media (max-width: 52rem) {
+  .hero {
+    --hero-padding-top: 1.8rem;
+    --hero-badge-size: 6.25rem;
+    min-height: auto;
+  }
+
+  .hero__background {
+    background-size: auto 34rem;
+    background-repeat: repeat;
+  }
+
+  .hero__inner {
+    padding-bottom: 1.6rem;
+  }
+
+  .hero__inner :deep(.brand-mark--badge) {
+    width: 6rem;
+    padding: .65rem;
+    border-radius: 1rem;
+  }
+
+  .hero__inner :deep(.brand-mark__text) { font-size: 1.25rem; }
+
+  .hero h1,
+  .hero__caption p {
+    max-width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .hero__offers {
+    position: static;
+    display: block;
+    width: min(calc(100% - 2rem), 31rem);
+    height: auto;
+    margin: 0 auto 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__background--tariffs,
+  .hero__slide,
+  .hero__caption > * {
+    transition: none;
+  }
+}

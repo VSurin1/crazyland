@@ -1,0 +1,23 @@
+.ui-dialog {
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(1rem, 4vw, 1.7rem);
+  border: 0;
+  border-radius: 1.25rem;
+  color: var(--ink);
+}
+
+.ui-dialog::backdrop { background: #2821379e; }
+
+.ui-dialog__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  margin-bottom: 1rem;
+}
+
+.ui-dialog__heading h2 {
+  margin: 0;
+  font: 850 clamp(1.35rem, 4vw, 1.8rem)/1.05 var(--display-font);
+}

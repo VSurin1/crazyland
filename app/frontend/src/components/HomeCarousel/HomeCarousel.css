@@ -1,0 +1,27 @@
+.home-carousel {
+  min-width: 0;
+}
+
+.home-carousel__track {
+  position: relative;
+  display: flex;
+  gap: var(--carousel-gap, 1.25rem);
+  padding-block: .25rem var(--carousel-bottom, .25rem);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  user-select: none;
+}
+
+.home-carousel__track > :deep(*) {
+  scroll-snap-align: start;
+}
+
+.home-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.home-carousel :deep(.carousel-controls) {
+  margin-top: 1.4rem;
+}

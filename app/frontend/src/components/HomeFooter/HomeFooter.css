@@ -1,0 +1,137 @@
+.site-footer {
+  padding: 40px 0 30px;
+  background: #eff1f4;
+  color: #a5abb6;
+  font-weight: 700;
+}
+
+.site-footer__inner {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  column-gap: 50px;
+  align-items: start;
+  width: min(1290px, calc(100% - 30px));
+  margin-inline: auto;
+}
+
+.site-footer a { text-decoration: none; }
+.site-footer a:hover { color: var(--purple); }
+.site-footer img { display: block; }
+
+.site-footer__brand img {
+  width: 100%;
+  height: auto;
+}
+
+.site-footer__info,
+.site-footer__legal {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.site-footer__legal {
+  color: #6b717f;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.site-footer__badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.site-footer__social {
+  display: flex;
+  gap: 8px;
+}
+
+.site-footer__social a {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 8px;
+  background: white;
+}
+
+.site-footer__payments {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: white;
+  list-style: none;
+}
+
+.site-footer__bottom {
+  display: flex;
+  grid-column: 2 / -1;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid #e0e2e9;
+  font-size: 12px;
+  line-height: 1;
+}
+
+@media (max-width: 1130px) {
+  .site-footer { padding-block: 20px; }
+
+  .site-footer__badges {
+    grid-column: 2 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .site-footer__inner { width: calc(100% - 60px); }
+}
+
+@media (max-width: 720px) {
+  .site-footer__inner {
+    grid-template-columns: 50px minmax(0, 1fr);
+    column-gap: 30px;
+  }
+
+  .site-footer__badges,
+  .site-footer__bottom { grid-column: 1 / -1; }
+
+  .site-footer__badges {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .site-footer__social {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .site-footer__payments {
+    gap: 4px;
+    padding-inline: 11px;
+  }
+}
+
+@media (max-width: 568px) {
+  .site-footer__bottom {
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 15px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-footer__legal { font-size: 12px; }
+}

@@ -1,0 +1,12 @@
+.skip-link {
+  position: fixed;
+  z-index: 3;
+  top: .75rem;
+  left: .75rem;
+  padding: .6rem 1rem;
+  transform: translateY(-200%);
+  border-radius: .5rem;
+  background: #fff;
+}
+
+.skip-link:focus { transform: none; }
