@@ -36,6 +36,10 @@ app/backend/
 - Models define relationships, casts, and mass-assignable fields.
 - Keep migrations, factories, and seeders in Laravel's standard `database/` directories.
 
+### Localization
+
+Use Laravel’s `__()` helper with named translation keys for user-facing strings in backend code, including validation messages, notifications, and Filament labels. Store translations by feature in `app/backend/lang/<locale>/<feature>.php`. When adding or changing a key, update both the Ukrainian (`uk`) and English (`en`) translations and use placeholders for values inserted at runtime.
+
 ### Database normalization
 
 When designing or changing the relational database schema, ensure that affected tables satisfy at least fourth normal form (4NF), including the requirements of 1NF, 2NF, and 3NF.

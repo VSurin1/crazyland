@@ -13,9 +13,7 @@ class PromotionResource extends ContentResource
 {
     protected static ?string $model = Promotion::class;
 
-    protected static ?string $modelLabel = 'Акція';
-
-    protected static ?string $pluralModelLabel = 'Умови акцій';
+    protected static string $translationKey = 'promotion';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::Tag;
 
@@ -24,11 +22,11 @@ class PromotionResource extends ContentResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            static::text('title', 'Заголовок'),
-            static::text('badge', 'Позначка знижки'),
-            static::text('condition', 'Умова'),
+            static::text('title', __('home_admin.fields.title')),
+            static::text('badge', __('home_admin.fields.discount_badge')),
+            static::text('condition', __('home_admin.fields.condition')),
             static::code(),
-            Textarea::make('details')->label('Деталі')->columnSpanFull(),
+            Textarea::make('details')->label(__('home_admin.fields.details'))->columnSpanFull(),
             static::position(),
         ]);
     }
@@ -36,9 +34,9 @@ class PromotionResource extends ContentResource
     public static function table(Table $table): Table
     {
         return static::contentTable($table, [
-            static::column('title', 'Акція'),
-            static::column('badge', 'Позначка'),
-            static::column('condition', 'Умова'),
+            static::column('title', __('home_admin.resources.promotion.singular')),
+            static::column('badge', __('home_admin.fields.badge')),
+            static::column('condition', __('home_admin.fields.condition')),
             static::positionColumn(),
         ]);
     }

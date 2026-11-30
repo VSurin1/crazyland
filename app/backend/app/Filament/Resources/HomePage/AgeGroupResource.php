@@ -16,9 +16,7 @@ class AgeGroupResource extends ContentResource
 {
     protected static ?string $model = AgeGroup::class;
 
-    protected static ?string $modelLabel = 'Вікова група';
-
-    protected static ?string $pluralModelLabel = 'Вікові групи';
+    protected static string $translationKey = 'age_group';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::UserGroup;
 
@@ -27,20 +25,20 @@ class AgeGroupResource extends ContentResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            static::text('name', 'Назва'),
+            static::text('name', __('home_admin.fields.name')),
             static::code(),
-            static::number('minimum_age', 'Від (років)', 255),
-            static::number('maximum_age', 'До (років)', 255)->gte('minimum_age'),
-            Select::make('theme')->label('Оформлення')->options([
-                'orange' => 'Помаранчеве',
-                'pink' => 'Рожеве',
-                'blue' => 'Блакитне',
+            static::number('minimum_age', __('home_admin.fields.minimum_age'), 255),
+            static::number('maximum_age', __('home_admin.fields.maximum_age'), 255)->gte('minimum_age'),
+            Select::make('theme')->label(__('home_admin.fields.theme'))->options([
+                'orange' => __('home_admin.themes.orange'),
+                'pink' => __('home_admin.themes.pink'),
+                'blue' => __('home_admin.themes.blue'),
             ])->required()->in(['orange', 'pink', 'blue']),
-            static::number('autoplay_delay', 'Інтервал автопрокручування (мс)')
-                ->default(0)->helperText('0 вимикає автопрокручування.'),
+            static::number('autoplay_delay', __('home_admin.fields.autoplay_delay'))
+                ->default(0)->helperText(__('home_admin.help.autoplay_delay')),
             static::position(),
-            Textarea::make('note')->label('Примітка')->required()->columnSpanFull(),
-            Select::make('attraction_ids')->label('Атракціони')
+            Textarea::make('note')->label(__('home_admin.fields.note'))->required()->columnSpanFull(),
+            Select::make('attraction_ids')->label(__('home_admin.resources.attraction.plural'))
                 ->multiple()->reorderable()->searchable()
                 ->options(fn (): array => Attraction::orderBy('title')->pluck('title', 'id')->all())
                 ->exists('home_attractions', 'id')
@@ -51,9 +49,9 @@ class AgeGroupResource extends ContentResource
     public static function table(Table $table): Table
     {
         return static::contentTable($table, [
-            static::column('name', 'Назва'),
-            static::column('minimum_age', 'Від (років)'),
-            static::column('maximum_age', 'До (років)'),
+            static::column('name', __('home_admin.fields.name')),
+            static::column('minimum_age', __('home_admin.fields.minimum_age')),
+            static::column('maximum_age', __('home_admin.fields.maximum_age')),
             static::positionColumn(),
         ]);
     }

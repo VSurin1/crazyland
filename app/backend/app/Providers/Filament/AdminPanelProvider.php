@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Crazy Land')
             ->strictAuthorization()
             ->navigationItems([
-                NavigationItem::make('Відкрити сайт')
+                NavigationItem::make(fn (): string => __('home_admin.navigation.open_site'))
                     ->url('/', shouldOpenInNewTab: true)
                     ->icon(Heroicon::ArrowTopRightOnSquare)
                     ->sort(100),

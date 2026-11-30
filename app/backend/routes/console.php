@@ -12,14 +12,14 @@ Artisan::command('admin:access {email} {--revoke}', function () {
     $user = User::query()->where('email', $this->argument('email'))->first();
 
     if ($user === null) {
-        $this->error('Користувача з цією адресою не знайдено.');
+        $this->error(__('admin_access.user_not_found'));
 
         return 1;
     }
 
     $allow = ! $this->option('revoke');
     $user->forceFill(['is_admin' => $allow])->save();
-    $this->info($allow ? 'Доступ до адмінпанелі надано.' : 'Доступ до адмінпанелі відкликано.');
+    $this->info($allow ? __('admin_access.granted') : __('admin_access.revoked'));
 
     return 0;
-})->purpose('Grant or revoke access to the Crazy Land admin panel');
+})->purpose(__('admin_access.description'));

@@ -16,7 +16,22 @@ use Illuminate\Support\Str;
 
 abstract class ContentResource extends Resource
 {
-    protected static string|\UnitEnum|null $navigationGroup = 'Головна сторінка';
+    protected static string $translationKey;
+
+    public static function getModelLabel(): string
+    {
+        return __('home_admin.resources.'.static::$translationKey.'.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('home_admin.resources.'.static::$translationKey.'.plural');
+    }
+
+    public static function getNavigationGroup(): string
+    {
+        return __('home_admin.navigation.group');
+    }
 
     public static function createAction(): CreateAction
     {
@@ -39,7 +54,7 @@ abstract class ContentResource extends Resource
                 static::editAction(),
                 DeleteAction::make()
                     ->using(fn (Model $record): bool => app(HomeContentService::class)->delete($record))
-                    ->failureNotificationTitle('Запис використовується на головній сторінці. Оновіть список і спробуйте ще раз.'),
+                    ->failureNotificationTitle(__('home_admin.messages.delete_failed')),
             ]);
     }
 
@@ -50,9 +65,9 @@ abstract class ContentResource extends Resource
 
     protected static function code(): TextInput
     {
-        return static::text('code', 'Ідентифікатор', 40)
+        return static::text('code', __('home_admin.fields.code'), 40)
             ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D')
-            ->helperText('Малі латинські літери, цифри й дефіси.')
+            ->helperText(__('home_admin.help.code'))
             ->unique()
             ->disabledOn('edit');
     }
@@ -64,16 +79,16 @@ abstract class ContentResource extends Resource
 
     protected static function position(bool $unique = true): TextInput
     {
-        return static::number('position', 'Позиція')
-            ->helperText('Менші числа відображаються першими. Вкажіть вільну позицію.')
+        return static::number('position', __('home_admin.fields.position'))
+            ->helperText(__('home_admin.help.position'))
             ->when($unique, fn (TextInput $field) => $field->unique());
     }
 
     protected static function href(): TextInput
     {
-        return static::text('href', 'Посилання')
+        return static::text('href', __('home_admin.fields.link'))
             ->regex('~^(?:https?://[^/\s?#\\\\]+[^\s\\\\]*|/(?!/)[^\s\\\\]*|\#[^\s\\\\]+)$~iD')
-            ->helperText('Вкажіть адресу http(s), шлях від кореня сайту або якір.');
+            ->helperText(__('home_admin.help.link'));
     }
 
     protected static function image(string $name, string $label): FileUpload
@@ -114,6 +129,6 @@ abstract class ContentResource extends Resource
 
     protected static function positionColumn(): TextColumn
     {
-        return TextColumn::make('position')->label('Позиція')->sortable();
+        return TextColumn::make('position')->label(__('home_admin.fields.position'))->sortable();
     }
 }

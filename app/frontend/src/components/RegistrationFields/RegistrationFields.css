@@ -1,0 +1,14 @@
+.registration-fields {
+  display: grid;
+  gap: inherit;
+}
+
+.registration-fields select {
+  overflow: hidden;
+  padding-inline-end: 2.25rem;
+  text-overflow: ellipsis;
+}
+
+.registration-fields select:disabled {
+  background: #f5f3f8;
+}

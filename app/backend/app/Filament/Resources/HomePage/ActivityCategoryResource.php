@@ -13,9 +13,7 @@ class ActivityCategoryResource extends ContentResource
 {
     protected static ?string $model = ActivityCategory::class;
 
-    protected static ?string $modelLabel = 'Вид розваг';
-
-    protected static ?string $pluralModelLabel = 'Види розваг';
+    protected static string $translationKey = 'activity_category';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::Squares2x2;
 
@@ -24,10 +22,10 @@ class ActivityCategoryResource extends ContentResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            static::text('title', 'Назва'),
+            static::text('title', __('home_admin.fields.name')),
             static::code(),
-            Textarea::make('description')->label('Опис')->required()->columnSpanFull(),
-            static::image('image', 'Фото')->required(),
+            Textarea::make('description')->label(__('home_admin.fields.description'))->required()->columnSpanFull(),
+            static::image('image', __('home_admin.fields.photo'))->required(),
             static::href(),
             static::position(),
         ]);
@@ -36,7 +34,7 @@ class ActivityCategoryResource extends ContentResource
     public static function table(Table $table): Table
     {
         return static::contentTable($table, [
-            static::column('title', 'Назва'),
+            static::column('title', __('home_admin.fields.name')),
             static::positionColumn(),
         ]);
     }

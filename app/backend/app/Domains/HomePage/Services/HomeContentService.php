@@ -31,7 +31,7 @@ class HomeContentService
                 $dimensions = is_file($path) ? getimagesize($path) : false;
 
                 if ($dimensions === false || max($dimensions[0], $dimensions[1]) > 65535) {
-                    throw ValidationException::withMessages(['image' => 'Не вдалося визначити розмір зображення.']);
+                    throw ValidationException::withMessages(['image' => __('home_admin.messages.invalid_image_dimensions')]);
                 }
 
                 [$data['image_width'], $data['image_height']] = $dimensions;

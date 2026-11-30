@@ -14,6 +14,11 @@ use App\Domains\HomePage\Models\Slide;
 
 class HomePageService
 {
+    public function findLocationByCode(string $code): ?Location
+    {
+        return Location::query()->where('code', $code)->first();
+    }
+
     public function get(): array
     {
         return [

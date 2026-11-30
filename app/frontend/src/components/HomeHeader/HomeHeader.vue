@@ -5,11 +5,11 @@ import CartLoginDialog from '../CartLoginDialog/CartLoginDialog.vue'
 import HomeMenu from '../HomeMenu/HomeMenu.vue'
 import HomeSearch from '../HomeSearch/HomeSearch.vue'
 import LocationPicker from '../LocationPicker/LocationPicker.vue'
-import UiDialog from '../ui/UiDialog/UiDialog.vue'
 
 const props = defineProps({
   navigation: { type: Array, required: true },
   officialSite: { type: String, default: null },
+  privacyPolicy: { type: String, default: null },
   locations: { type: Array, required: true },
   defaultLocation: { type: String, default: null },
   searchEntries: { type: Array, required: true },
@@ -20,7 +20,6 @@ const tickets = computed(() => props.navigation.find(({ code }) => code === 'tic
 const menu = ref(null)
 const locationPicker = ref(null)
 const cartLogin = ref(null)
-const ticketAccount = ref(null)
 </script>
 
 <template>
@@ -51,7 +50,7 @@ const ticketAccount = ref(null)
             <circle cx="23.3" cy="24.2" r="2.5" />
           </svg>
         </button>
-        <button class="header-icon header-profile" type="button" aria-label="Особистий кабінет" @click="ticketAccount.open()">
+        <button class="header-icon header-profile" type="button" aria-label="Особистий кабінет" aria-haspopup="dialog" aria-controls="cart-login" @click="cartLogin.open()">
           <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
             <circle cx="14" cy="7.5" r="6" />
             <path d="M3.5 25.5a10.7 10.7 0 0 1 21 0" />
@@ -72,12 +71,13 @@ const ticketAccount = ref(null)
       </div>
     </div>
 
-    <CartLoginDialog ref="cartLogin" :official-site="officialSite" />
-
-    <UiDialog ref="ticketAccount" title="Особистий кабінет" title-id="ticket-account-title">
-      <p>На офіційному сайті Crazy Land натисніть значок профілю, щоб увійти.</p>
-      <a v-if="officialSite" class="button button--purple" :href="officialSite">На офіційний сайт</a>
-    </UiDialog>
+    <CartLoginDialog
+      ref="cartLogin"
+      :official-site="officialSite"
+      :privacy-policy="privacyPolicy"
+      :locations="locations"
+      :default-location="defaultLocation"
+    />
 
     <HomeMenu ref="menu" :site-links="navigation" />
   </header>

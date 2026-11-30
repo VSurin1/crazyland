@@ -15,6 +15,7 @@ defineProps({
   <HomeHeader
     :navigation="links.navigation"
     :official-site="links.standalone.official?.href"
+    :privacy-policy="links.legal.find(({ code }) => code === 'privacy-policy')?.href"
     :locations="locations"
     :default-location="defaultLocation"
     :search-entries="searchEntries"

@@ -12,9 +12,7 @@ class AttractionResource extends ContentResource
 {
     protected static ?string $model = Attraction::class;
 
-    protected static ?string $modelLabel = 'Атракціон';
-
-    protected static ?string $pluralModelLabel = 'Атракціони';
+    protected static string $translationKey = 'attraction';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::Sparkles;
 
@@ -23,17 +21,17 @@ class AttractionResource extends ContentResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            static::text('title', 'Назва'),
+            static::text('title', __('home_admin.fields.name')),
             static::href()->unique(),
-            static::image('image', 'Фото')->required()->columnSpanFull(),
+            static::image('image', __('home_admin.fields.photo'))->required()->columnSpanFull(),
         ]);
     }
 
     public static function table(Table $table): Table
     {
         return static::contentTable($table, [
-            static::column('title', 'Назва'),
-            static::column('href', 'Посилання'),
+            static::column('title', __('home_admin.fields.name')),
+            static::column('href', __('home_admin.fields.link')),
         ], 'title');
     }
 

@@ -17,9 +17,7 @@ class LocationResource extends ContentResource
 {
     protected static ?string $model = Location::class;
 
-    protected static ?string $modelLabel = 'Локація';
-
-    protected static ?string $pluralModelLabel = 'Локації';
+    protected static string $translationKey = 'location';
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::MapPin;
 
@@ -28,9 +26,9 @@ class LocationResource extends ContentResource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            static::text('city', 'Місто'),
+            static::text('city', __('home_admin.fields.city')),
             static::code(),
-            static::text('address', 'Адреса'),
+            static::text('address', __('home_admin.fields.address')),
             static::position(),
         ]);
     }
@@ -38,20 +36,20 @@ class LocationResource extends ContentResource
     public static function table(Table $table): Table
     {
         return static::contentTable($table, [
-            static::column('city', 'Місто'),
-            static::column('address', 'Адреса'),
-            IconColumn::make('page_settings_exists')->label('Основна')->boolean(),
+            static::column('city', __('home_admin.fields.city')),
+            static::column('address', __('home_admin.fields.address')),
+            IconColumn::make('page_settings_exists')->label(__('home_admin.fields.default_location'))->boolean(),
             static::positionColumn(),
         ])
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withExists('pageSettings'))
             ->pushRecordActions([
                 Action::make('makeDefault')
-                    ->label('Зробити основною')
+                    ->label(__('home_admin.actions.make_default'))
                     ->icon(Heroicon::MapPin)
                     ->requiresConfirmation()
                     ->authorize(fn (Location $record): bool => Gate::allows('update', $record))
                     ->hidden(fn (Location $record): bool => (bool) $record->page_settings_exists)
-                    ->successNotificationTitle('Основну локацію оновлено.')
+                    ->successNotificationTitle(__('home_admin.messages.default_updated'))
                     ->action(function (Location $record, Action $action): void {
                         app(HomeContentService::class)->setDefaultLocation($record);
                         $action->success();
