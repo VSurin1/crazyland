@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use RedisException;
 
 class AccountService
 {
@@ -58,10 +58,11 @@ class AccountService
             throw $exception;
         }
 
-        DB::afterCommit(function () use ($user): void {
+        $notification = (new CustomerRegistered)->locale(app()->getLocale());
+        DB::afterCommit(function () use ($user, $notification): void {
             try {
-                $user->notify(new CustomerRegistered);
-            } catch (TransportExceptionInterface $exception) {
+                $user->notify($notification);
+            } catch (RedisException $exception) {
                 report($exception);
             }
         });
@@ -83,7 +84,7 @@ class AccountService
 
         if (is_array($notification)) {
             [$user, $message] = $notification;
-            $user->notify($message);
+            $user->notify($message->locale(app()->getLocale()));
         }
     }
 

@@ -3,16 +3,30 @@
 namespace App\Domains\Account\Notifications;
 
 use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Password;
 
-class CustomerPasswordReset extends Notification
+class CustomerPasswordReset extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
-    public function __construct(public readonly string $token) {}
+    use Queueable;
+
+    public function __construct(public readonly string $token)
+    {
+        $this->onQueue('mail')->afterCommit();
+    }
 
     public function via(User $user): array
     {
         return ['mail'];
+    }
+
+    public function shouldSend(User $user, string $channel): bool
+    {
+        return Password::broker('users')->tokenExists($user, $this->token);
     }
 
     public function toMail(User $user): MailMessage

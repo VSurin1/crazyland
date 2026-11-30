@@ -3,16 +3,18 @@
 namespace Tests\Feature;
 
 use App\Domains\Account\Models\CustomerProfile;
+use App\Domains\Account\Notifications\CustomerPasswordReset;
+use App\Domains\Account\Notifications\CustomerRegistered;
 use App\Domains\HomePage\Models\Location;
 use App\Models\User;
 use Database\Seeders\HomePageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Mockery;
-use Symfony\Component\Mailer\Exception\TransportException;
-use Symfony\Component\Mailer\Transport\TransportInterface;
+use Illuminate\Support\Facades\Queue;
+use RedisException;
 use Tests\TestCase;
 
 class CustomerAccountTest extends TestCase
@@ -52,19 +54,31 @@ class CustomerAccountTest extends TestCase
         $this->assertStringContainsString('Ваш обліковий запис створено.', $email->getTextBody());
     }
 
-    public function test_registration_succeeds_when_the_mail_transport_fails(): void
+    public function test_customer_emails_are_queued_for_the_mail_worker(): void
+    {
+        Queue::fake();
+        $this->withHeader('Accept-Language', 'en-US');
+
+        $this->postJson('/api/account/register', $this->details())->assertCreated();
+        $this->postJson('/api/account/logout')->assertNoContent();
+        $this->postJson('/api/account/forgot-password', ['email' => 'missing@example.test'])->assertNoContent();
+        $this->postJson('/api/account/forgot-password', ['email' => $this->details()['email']])->assertNoContent();
+
+        Queue::assertPushedOn('mail', SendQueuedNotifications::class, fn (SendQueuedNotifications $job) => $job->notification instanceof CustomerRegistered && $job->notification->locale === 'en');
+        Queue::assertPushedOn('mail', SendQueuedNotifications::class, fn (SendQueuedNotifications $job) => $job->notification instanceof CustomerPasswordReset && $job->notification->locale === 'en' && $job->shouldBeEncrypted);
+        Queue::assertCount(2);
+    }
+
+    public function test_registration_succeeds_when_redis_is_unavailable(): void
     {
         Exceptions::fake();
-        config(['mail.default' => 'array']);
-        $transport = Mockery::mock(TransportInterface::class);
-        $transport->shouldReceive('send')->once()->andThrow(new TransportException('SMTP unavailable'));
-        Mail::mailer('array')->setSymfonyTransport($transport);
+        Queue::partialMock()->shouldReceive('connection')->once()->andThrow(new RedisException('Redis unavailable'));
 
         $this->postJson('/api/account/register', $this->details())->assertCreated();
 
         $this->assertAuthenticated('customer');
         $this->assertDatabaseCount('customer_profiles', 1);
-        Exceptions::assertReported(TransportException::class);
+        Exceptions::assertReported(RedisException::class);
     }
 
     public function test_customer_can_sign_out_and_sign_back_in_with_a_normalized_phone_number(): void

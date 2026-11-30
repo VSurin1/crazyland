@@ -24,3 +24,20 @@ docker compose exec app php artisan admin:access admin@example.com
 ```
 
 Чтобы отозвать доступ, добавь к `admin:access` флаг `--revoke`.
+
+## Очередь писем
+
+Laravel ставит письма регистрации и восстановления пароля в очередь `mail` в Redis. Docker Compose запускает отдельный сервис `mail-worker`, который отправляет их через SMTP и делает до трёх попыток на задание. Для локальной отладки можно задать `QUEUE_MAIL_MAILER=log` в `server/.env`.
+
+```sh
+cd server
+docker compose up -d --build
+docker compose logs -f mail-worker
+```
+
+После изменения PHP-кода попроси воркер перезапуститься по завершении текущего задания. Неудачные задания можно посмотреть через `queue:failed`.
+
+```sh
+docker compose exec app php artisan queue:restart
+docker compose exec app php artisan queue:failed
+```
