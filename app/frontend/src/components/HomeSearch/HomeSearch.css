@@ -2,28 +2,15 @@
   width: 3rem;
   padding: 0;
   flex: none;
-  border-color: transparent;
+  background: transparent;
+  color: #4b5563;
 }
 
-.search-icon {
-  position: relative;
-  display: inline-block;
-  width: .85rem;
-  height: .85rem;
-  margin: 0 .14rem .14rem 0;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-}
-
-.search-icon::after {
-  position: absolute;
-  top: .62rem;
-  left: .54rem;
-  width: .45rem;
-  height: 2px;
-  transform: rotate(45deg);
-  background: currentColor;
-  content: '';
+@media (max-width: 39rem) {
+  .search-icon {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 .search-dialog {

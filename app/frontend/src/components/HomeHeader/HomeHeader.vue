@@ -33,10 +33,17 @@ function openTicketAccount(action) {
           <span class="header-ticket__short">Квитки</span>
         </a>
         <button class="header-icon header-cart" type="button" aria-label="Кошик" @click="openTicketAccount('cart')">
-          <span aria-hidden="true"><i></i></span>
+          <svg aria-hidden="true" width="31" height="28" viewBox="0 0 31 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1.5 1.5h3l2.3 18.3a2 2 0 0 0 2 1.8h14.7M5.1 6.5h24l-2.8 10.3-19.6 1.4" />
+            <circle cx="10" cy="24.2" r="2.5" />
+            <circle cx="23.3" cy="24.2" r="2.5" />
+          </svg>
         </button>
         <button class="header-icon header-profile" type="button" aria-label="Особистий кабінет" @click="openTicketAccount('profile')">
-          <span aria-hidden="true"></span>
+          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="14" cy="7.5" r="6" />
+            <path d="M3.5 25.5a10.7 10.7 0 0 1 21 0" />
+          </svg>
         </button>
         <button
           class="header-menu"
@@ -46,7 +53,9 @@ function openTicketAccount(action) {
           aria-controls="home-menu"
           @click="menu.open()"
         >
-          <span aria-hidden="true"></span>
+          <svg aria-hidden="true" width="26" height="25" viewBox="0 0 26 25" fill="none" stroke="currentColor" stroke-width="4">
+            <path d="M0 2h26M7 12.5h19M0 23h26" />
+          </svg>
         </button>
       </div>
     </div>

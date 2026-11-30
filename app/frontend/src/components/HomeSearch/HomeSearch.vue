@@ -32,8 +32,11 @@ function openSearch() {
 </script>
 
 <template>
-  <button class="button button--outline search-trigger" type="button" @click="openSearch">
-    <span class="search-icon" aria-hidden="true"></span>
+  <button class="button search-trigger" type="button" @click="openSearch">
+    <svg class="search-icon" aria-hidden="true" width="27" height="27" viewBox="0 0 27 27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="11.5" cy="11.5" r="8" />
+      <path d="m17.2 17.2 6 6" />
+    </svg>
     <span class="visually-hidden">Пошук</span>
   </button>
 
