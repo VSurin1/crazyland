@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import BrandMark from '../BrandMark/BrandMark.vue'
+import CartLoginDialog from '../CartLoginDialog/CartLoginDialog.vue'
 import HomeMenu from '../HomeMenu/HomeMenu.vue'
 import HomeSearch from '../HomeSearch/HomeSearch.vue'
 import LocationPicker from '../LocationPicker/LocationPicker.vue'
@@ -9,13 +10,8 @@ import { officialSite, ticketsUrl } from '../../content/homeContent.js'
 
 const menu = ref(null)
 const locations = ref(null)
+const cartLogin = ref(null)
 const ticketAccount = ref(null)
-const accountAction = ref('profile')
-
-function openTicketAccount(action) {
-  accountAction.value = action
-  ticketAccount.value.open()
-}
 </script>
 
 <template>
@@ -32,14 +28,21 @@ function openTicketAccount(action) {
           <span class="header-ticket__full">Купити квиток</span>
           <span class="header-ticket__short">Квитки</span>
         </a>
-        <button class="header-icon header-cart" type="button" aria-label="Кошик" @click="openTicketAccount('cart')">
+        <button
+          class="header-icon header-cart"
+          type="button"
+          aria-label="Кошик"
+          aria-haspopup="dialog"
+          aria-controls="cart-login"
+          @click="cartLogin.open()"
+        >
           <svg aria-hidden="true" width="31" height="28" viewBox="0 0 31 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M1.5 1.5h3l2.3 18.3a2 2 0 0 0 2 1.8h14.7M5.1 6.5h24l-2.8 10.3-19.6 1.4" />
             <circle cx="10" cy="24.2" r="2.5" />
             <circle cx="23.3" cy="24.2" r="2.5" />
           </svg>
         </button>
-        <button class="header-icon header-profile" type="button" aria-label="Особистий кабінет" @click="openTicketAccount('profile')">
+        <button class="header-icon header-profile" type="button" aria-label="Особистий кабінет" @click="ticketAccount.open()">
           <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
             <circle cx="14" cy="7.5" r="6" />
             <path d="M3.5 25.5a10.7 10.7 0 0 1 21 0" />
@@ -60,16 +63,11 @@ function openTicketAccount(action) {
       </div>
     </div>
 
-    <UiDialog
-      ref="ticketAccount"
-      :title="accountAction === 'cart' ? 'Кошик' : 'Особистий кабінет'"
-      title-id="ticket-account-title"
-    >
-      <p v-if="accountAction === 'cart'">Оберіть квитки на офіційному сайті Crazy Land. Кошик доступний у його шапці.</p>
-      <p v-else>На офіційному сайті Crazy Land натисніть значок профілю, щоб увійти.</p>
-      <a class="button button--purple" :href="accountAction === 'cart' ? ticketsUrl : officialSite">
-        {{ accountAction === 'cart' ? 'До квитків' : 'На офіційний сайт' }}
-      </a>
+    <CartLoginDialog ref="cartLogin" />
+
+    <UiDialog ref="ticketAccount" title="Особистий кабінет" title-id="ticket-account-title">
+      <p>На офіційному сайті Crazy Land натисніть значок профілю, щоб увійти.</p>
+      <a class="button button--purple" :href="officialSite">На офіційний сайт</a>
     </UiDialog>
 
     <HomeMenu ref="menu" />
