@@ -1,12 +1,12 @@
 ---
 name: check-backend
-description: Проверка изменений Laravel в Crazy Land по AGENTS.md, включая ревью, регистрацию API-маршрутов, Pint и PHPUnit в Docker Compose.
+description: Check Laravel changes in Crazy Land against AGENTS.md, including code review, API route registration, Pint, and PHPUnit in Docker Compose.
 ---
 
-# Проверка Laravel
+# Laravel Checks
 
-1. Сверься с корневым `AGENTS.md`. Если указан домен или путь, начни с него. В остальных случаях проверь изменённые файлы, включая новые, и связанные вызовы. Проверь авторизацию, передачу проверенных данных в сервис, транзакции для связанных записей и совместимость ответа с его потребителями там, где их затронули изменения.
-2. Из корня проекта запусти `make api-routes` для проверки регистрации маршрутов и `make backend-lint` для проверки форматирования. Для точечной проверки передай пути относительно `app/backend/`, например `make backend-lint PINT_ARGS='routes/api.php'`.
-3. Запускай PHPUnit из корня проекта через `make test`. Эта цель использует SQLite в памяти и отдельный путь к кэшу конфигурации. Для точечного прогона используй `make test TEST_ARGS='--filter=ExampleTest'`. Если контейнер недоступен, укажи, какие проверки удалось выполнить.
-4. Если изменения затрагивают код Vue, который работает с проверяемым API, сверь размещение изменённых файлов с разделом «Фронтенд на Vue» в корневом `AGENTS.md` и проверь сборку через `make build` из корня проекта.
-5. При запросе ревью перечисли найденные проблемы с путём, строкой и последствием, начиная с самых серьёзных. Укажи фактические результаты проверок. Вноси исправления, если это входит в задачу.
+1. Consult the root `AGENTS.md`. If a domain or path is specified, start there. Otherwise, review modified and new files along with related calls. Where the changes affect them, check authorization, the validated data passed to the service, transactions for related writes, and response compatibility with consumers.
+2. From the project root, run `make api-routes` to verify route registration and `make backend-lint` to check formatting. To check specific files, pass paths relative to `app/backend/`, for example `make backend-lint PINT_ARGS='routes/api.php'`.
+3. Run PHPUnit from the project root with `make test`. This target uses in-memory SQLite and a separate configuration cache path. For a targeted run, use `make test TEST_ARGS='--filter=ExampleTest'`. If the container is unavailable, report which checks you were able to run.
+4. If the changes affect Vue code that uses the API under review, check the placement of the changed files against the “Vue Frontend” section in the root `AGENTS.md` and verify the build with `make build` from the project root.
+5. When asked for a review, list issues from most to least severe and include the file path, line number, and impact for each. Report the actual results of the checks. Make fixes if they are within scope.
