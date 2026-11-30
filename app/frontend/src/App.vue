@@ -1,5 +1,7 @@
+<script setup>
+import HomePage from './domains/home/pages/HomePage.vue'
+</script>
+
 <template>
-  <main>
-    <h1>Crazy Land</h1>
-  </main>
+  <HomePage />
 </template>
