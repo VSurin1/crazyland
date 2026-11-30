@@ -20,7 +20,11 @@ docker compose up -d --build
 docker compose exec -T app composer install
 ```
 
-Если в `app/backend/.env` нет значения `APP_KEY`, один раз выполните из `server/` команду `docker compose exec -T app php artisan key:generate`. Затем из корня проекта запустите `make migrate`.
+Если в `app/backend/.env` нет значения `APP_KEY`, один раз выполните из `server/` команду `docker compose exec -T app php artisan key:generate`. Затем из корня проекта запустите `make storage-link` и `make migrate`.
+
+Начальные изображения главной входят в репозиторий в `storage/app/public/home/`. MySQL хранит пути относительно диска Laravel `public`, а `GET /api/home` возвращает готовые URL. Миграция обновляет пути существующих записей. Новые загрузки в хранилище игнорируются Git.
+
+Начальный контент главной загружает `HomePageSeeder`. `make migrate` запускает его после миграций. Повторный запуск сохраняет правки в уже заполненной базе.
 
 ## Команды
 
@@ -28,7 +32,9 @@ docker compose exec -T app composer install
 
 | Команда | Назначение |
 | --- | --- |
-| `make migrate` | Применить миграции к локальной базе MySQL. |
+| `make migrate` | Применить миграции к локальной базе MySQL и запустить сидер главной. |
+| `make seed-home` | Заполнить главную начальными данными. |
+| `make storage-link` | Открыть доступ к диску `public` по URL `/storage/…`. |
 | `make api-routes` | Показать зарегистрированные API-маршруты. |
 | `make backend-lint` | Проверить форматирование PHP через Pint. |
 | `make test` | Запустить PHPUnit с SQLite в памяти. |

@@ -4,6 +4,8 @@ namespace App\Domains\HomePage\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class HomePageResource extends JsonResource
 {
@@ -16,15 +18,15 @@ class HomePageResource extends JsonResource
                 'title' => $section->title,
                 'titleSuffix' => $section->title_suffix,
                 'description' => $section->description,
-                'image' => $section->image,
+                'image' => $this->imageUrl($section->image),
                 'imageAlt' => $section->image_alt,
             ]),
             'slides' => $page['slides']->map(fn ($slide) => [
                 'code' => $slide->code,
                 'title' => $slide->title,
                 'description' => $slide->description,
-                'background' => $slide->background,
-                'image' => $slide->image,
+                'background' => $this->imageUrl($slide->background),
+                'image' => $this->imageUrl($slide->image),
                 'alt' => $slide->image_alt,
                 'width' => $slide->image_width,
                 'height' => $slide->image_height,
@@ -43,7 +45,13 @@ class HomePageResource extends JsonResource
             ]),
             'locations' => $page['locations']->map->only(['code', 'city', 'address']),
             'defaultLocation' => $page['defaultLocation'],
-            'activities' => $page['activities']->map->only(['code', 'title', 'description', 'image', 'href']),
+            'activities' => $page['activities']->map(fn ($activity) => [
+                'code' => $activity->code,
+                'title' => $activity->title,
+                'description' => $activity->description,
+                'image' => $this->imageUrl($activity->image),
+                'href' => $activity->href,
+            ]),
             'ageGroups' => $page['ageGroups']->map(fn ($group) => [
                 'code' => $group->code,
                 'minimumAge' => $group->minimum_age,
@@ -52,8 +60,21 @@ class HomePageResource extends JsonResource
                 'theme' => $group->theme,
                 'autoplayDelay' => $group->autoplay_delay,
                 'note' => $group->note,
-                'activities' => $group->attractions->map->only(['title', 'image', 'href']),
+                'activities' => $group->attractions->map(fn ($attraction) => [
+                    'title' => $attraction->title,
+                    'image' => $this->imageUrl($attraction->image),
+                    'href' => $attraction->href,
+                ]),
             ]),
         ];
+    }
+
+    private function imageUrl(?string $path): ?string
+    {
+        if ($path === null || Str::startsWith($path, ['/', 'http://', 'https://'])) {
+            return $path;
+        }
+
+        return Storage::disk('public')->url($path);
     }
 }
